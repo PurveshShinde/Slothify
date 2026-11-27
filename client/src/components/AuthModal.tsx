@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Lock, User, Key, Download, Copy, Check, AlertTriangle, ShieldCheck, ArrowRight, RefreshCw } from 'lucide-react';
+import { X, Lock, User, Key, Download, Copy, Check, AlertTriangle, ShieldCheck, ArrowRight, RefreshCw, AlertCircle } from 'lucide-react';
 import axios from 'axios';
 import BrandLogo from './BrandLogo';
 import { useTheme } from '../context/ThemeContext';
@@ -57,57 +57,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
-        setError(null);
-        setIsLoading(true);
-
-        try {
-            const res = await axios.post('/api/auth/login', { username, password });
-            onAuthSuccess(res.data.token, res.data.user);
-            onClose();
-        } catch (err: any) {
-            setError(err.response?.data?.error || 'Login failed. Please check your username and password.');
-        } finally {
-            setIsLoading(false);
-        }
+        setError('Logins are temporarily paused while the platform undergoes infrastructure maintenance. You can continue listening to all music freely without signing in.');
     };
 
     const handleRegister = async (e: React.FormEvent) => {
         e.preventDefault();
-        setError(null);
-
-        if (password.length < 6) {
-            setError('Password must be at least 6 characters long.');
-            return;
-        }
-
-        if (password !== confirmPassword) {
-            setError('Passwords do not match. Please verify both passwords.');
-            return;
-        }
-
-        if (!agreedToFun) {
-            setError("Please tick the checkbox confirming you won't be an ungrateful bitch and complain about free stuff.");
-            return;
-        }
-
-        if (!agreedToTerms) {
-            setError('Please tick the checkbox confirming you agree to the Terms & Conditions and Privacy Policy.');
-            return;
-        }
-
-        setIsLoading(true);
-
-        try {
-            const res = await axios.post('/api/auth/register', { username, password });
-            setGeneratedPassphrase(res.data.recoveryPassphrase);
-            setPendingToken(res.data.token);
-            setPendingUser(res.data.user);
-            setTab('recovery_key_reveal');
-        } catch (err: any) {
-            setError(err.response?.data?.error || 'Registration failed. Username may already be in use.');
-        } finally {
-            setIsLoading(false);
-        }
+        setError('Account creation is currently under development and temporarily disabled. You can continue streaming music freely without an account.');
     };
 
     const handleRecover = async (e: React.FormEvent) => {
@@ -195,6 +150,14 @@ IMPORTANT NOTICE:
                             <p className="text-xs text-neutral-400 mt-0.5">Welcome back to Slothify</p>
                         </div>
 
+                        <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-amber-300 text-xs flex items-start space-x-2">
+                            <AlertCircle size={15} className="flex-shrink-0 mt-0.5 text-amber-400" />
+                            <div className="leading-relaxed">
+                                <span className="font-semibold block text-amber-200">Maintenance Mode Active</span>
+                                Account logins are temporarily paused. All music search and streaming features remain 100% active and free without an account.
+                            </div>
+                        </div>
+
                         {error && (
                             <div className="p-2.5 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-xs flex items-center space-x-2">
                                 <AlertTriangle size={14} className="flex-shrink-0" />
@@ -269,6 +232,14 @@ IMPORTANT NOTICE:
                             <img src="/favicon_sloth.png" alt="Slothify" className="w-8 h-8 mx-auto mb-2.5 object-contain" />
                             <h2 className="text-lg font-bold text-white tracking-tight">Create Account</h2>
                             <p className="text-xs text-neutral-400 mt-0.5">Sync playlists with zero-knowledge privacy</p>
+                        </div>
+
+                        <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-amber-300 text-xs flex items-start space-x-2">
+                            <AlertCircle size={15} className="flex-shrink-0 mt-0.5 text-amber-400" />
+                            <div className="leading-relaxed">
+                                <span className="font-semibold block text-amber-200">Feature Under Development</span>
+                                Account creation is currently in development and temporarily disabled. Music streaming is fully available for everyone.
+                            </div>
                         </div>
 
                         {error && (

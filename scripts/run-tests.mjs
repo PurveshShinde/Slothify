@@ -23,7 +23,7 @@ const testFiles = fs.readdirSync(testDir)
 
 const args = ['--test', ...testFiles];
 
-const child = spawn(tsxBin, args, {
+const child = spawn(isWindows ? `"${tsxBin}"` : tsxBin, args, {
   cwd: rootDir,
   env,
   shell: isWindows,

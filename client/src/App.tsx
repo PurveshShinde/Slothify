@@ -28,6 +28,7 @@ import axios from 'axios';
 import { AuthModal } from './components/AuthModal';
 import { SpotifyProvider } from './context/SpotifyContext';
 import SpotifyConnectModal from './components/SpotifyConnectModal';
+import MaintenanceNoticeModal from './components/MaintenanceNoticeModal';
 
 const App: React.FC = () => {
   const { isOcean } = useTheme();
@@ -44,6 +45,15 @@ const App: React.FC = () => {
   const [isCheckingAuth, setIsCheckingAuth] = useState<boolean>(true);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
+  const [isMaintenanceModalOpen, setIsMaintenanceModalOpen] = useState<boolean>(() => {
+    try {
+      const ack = localStorage.getItem('slothify_maintenance_notice_ack');
+      return !ack;
+    } catch {
+      return true;
+    }
+  });
+  const [isTriggeredBySignIn, setIsTriggeredBySignIn] = useState<boolean>(false);
 
   const [localAvatar, setLocalAvatar] = useState<string>(() => {
     return localStorage.getItem('slothify_local_avatar') || '/avatars/ghost.png';
@@ -706,8 +716,11 @@ const App: React.FC = () => {
   };
 
   const openAuth = (mode: 'login' | 'register' = 'login') => {
+    // Under maintenance: account creation is disabled and login is paused.
+    // Present the maintenance notice poster to inform the user.
     setAuthModalMode(mode);
-    setIsAuthModalOpen(true);
+    setIsTriggeredBySignIn(true);
+    setIsMaintenanceModalOpen(true);
   };
 
   // Mild background wallpaper preloader & GPU texture decoder
@@ -1039,6 +1052,16 @@ const App: React.FC = () => {
 
           {/* Spotify Playlist Importer Modal */}
           <SpotifyConnectModal />
+
+          {/* Maintenance Notice & GitHub Showcase Modal */}
+          <MaintenanceNoticeModal
+            isOpen={isMaintenanceModalOpen}
+            onClose={() => {
+              setIsMaintenanceModalOpen(false);
+              setIsTriggeredBySignIn(false);
+            }}
+            isTriggeredBySignIn={isTriggeredBySignIn}
+          />
         </div>
       </BrowserRouter>
       </SpotifyProvider>
